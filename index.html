@@ -27,7 +27,7 @@
       animation: flicker 4s infinite;
     }
     @keyframes flicker { 0%, 100% { opacity: 1 } 50% { opacity: .92 } }
-    #term { padding: 1.2rem; min-height: 100%; cursor: text; }
+    #term { padding: clamp(1.2rem, 5vw, 4rem) clamp(1rem, 8vw, 8rem); min-height: 100%; cursor: text; }
     pre { margin: 0; white-space: pre-wrap; word-break: break-word; font: inherit; }
     .art { white-space: pre; overflow-x: auto; line-height: 1.1; }
     .dim { color: var(--dim); }
