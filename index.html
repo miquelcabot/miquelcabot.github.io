@@ -2,54 +2,147 @@
 <html lang="en">
 
 <head>
-  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-  <meta http-equiv="X-UA-Compatible" content="ie=edge">
-  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-  <meta name="author" content="CabotDev S.L.">
-  <meta name="description" content="CabotDev S.L.">
-  <meta name="keywords" content="">
-  <meta name="theme-color" content="">
-  <title>
-    CabotDev S.L.
-  </title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="author" content="CabotDev SL">
+  <meta name="description" content="Protocol Engineering & Blockchain Development | Research | Rust · Applied Cryptography · Zero-Knowledge · Blockchain · SSI">
+  <meta name="theme-color" content="#050805">
+  <title>CabotDev SL - Software Development</title>
   <link rel="icon" href="img/favicon.png" type="image/png">
-  <link rel="stylesheet" href="./css/main.css">
-  <meta name="theme-color" content="#1b1c1d">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&family=Quicksand:wght@300..700&display=swap" rel="stylesheet">
+  <style>
+    :root { --fg: #33ff66; --dim: #1a9c3e; --bg: #050805; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; background: var(--bg); }
+    body {
+      color: var(--fg);
+      font: 15px/1.35 ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+      text-shadow: 0 0 4px rgba(51, 255, 102, .6);
+    }
+    /* CRT scanlines + vignette */
+    body::after {
+      content: ""; position: fixed; inset: 0; pointer-events: none;
+      background:
+        repeating-linear-gradient(transparent 0 2px, rgba(0, 0, 0, .25) 2px 3px),
+        radial-gradient(ellipse at center, transparent 60%, rgba(0, 0, 0, .7));
+      animation: flicker 4s infinite;
+    }
+    @keyframes flicker { 0%, 100% { opacity: 1 } 50% { opacity: .92 } }
+    #term { padding: 1.2rem; min-height: 100%; cursor: text; }
+    pre { margin: 0; white-space: pre-wrap; word-break: break-word; font: inherit; }
+    .art { white-space: pre; overflow-x: auto; line-height: 1.1; }
+    .dim { color: var(--dim); }
+    .line { display: flex; }
+    #cmd {
+      flex: 1; background: none; border: 0; outline: 0; padding: 0; margin-left: .6ch;
+      color: inherit; font: inherit; text-shadow: inherit; caret-color: var(--fg);
+    }
+    a { color: inherit; }
+    @media (max-width: 600px) { body { font-size: 11px; } }
+    @media (prefers-reduced-motion: reduce) { body::after { animation: none; } }
+  </style>
 </head>
 
-<body class="">
-  <div class="container">
-    <header class="header">
-      <span class="header__inner">
-        <a href="https://cabot.dev" style="text-decoration: none;">
-          <div class="logo">
-            <span class="logo__mark">&gt;</span>
-            <span class="logo__text">$ cd /home/</span>
-            <span class="logo__cursor" style="">
-            </span>
-          </div>
-        </a>
-      </span>
-    </header>
-    <div class="content">
-      <main aria-role="main">
-        <div>
-          <img src="img/logo.png" style="width: 400px; display: block; margin: auto;" alt="">
-        </div>
-      </main>
-    </div>
-    <footer class="footer">
-      <div class="footer__inner">
-        <div class="footer__content">
-          <span>©</span>
-          <span><a href="https://cabot.dev">CabotDev S.L.</a></span>
-        </div>
-      </div>
-    </footer>
-  </div>
+<body>
+  <main id="term" aria-live="polite">
+    <noscript>
+      <pre>CabotDev SL
+Protocol Engineering &amp; Blockchain Developmen | Research
+Rust · Applied Cryptography · Zero-Knowledge · Blockchain · SSI</pre>
+    </noscript>
+  </main>
+
+<pre id="logo" hidden>
+                  .---.
+                 (     )
+           .-''-. '---' .-''-.
+         .'                    '.
+        /                        \
+       |                          |
+       |                          |
+     .---.                      .---.
+    (     )                    (     )
+     '---'   '-.          .-'   '---'
+                ''------''
+           _           _          _
+  ___ __ _| |__   ___ | |_     __| | _____   __
+ / __/ _` | '_ \ / _ \| __|   / _` |/ _ \ \ / /
+| (_| (_| | |_) | (_) | |_   | (_| |  __/\ V /
+ \___\__,_|_.__/ \___/ \__|   \__,_|\___| \_/
+</pre>
+
+  <script>
+    const term = document.getElementById('term');
+    const LOGO = document.getElementById('logo').textContent.replace(/^\n/, '');
+    const PROMPT = 'guest@cabot.dev:~$';
+    const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+    const COMMANDS = {
+      help: () => 'available commands:\n  whoami   what I do\n  stack    tech I work with\n  logo     print the logo\n  date     current date\n  clear    clear the screen',
+      whoami: () => 'Protocol Engineering & Blockchain Development | Research',
+      stack: () => 'Rust · Applied Cryptography · Zero-Knowledge · Blockchain · SSI',
+      logo: () => ({ art: LOGO }),
+      'cat logo.txt': () => ({ art: LOGO }),
+      date: () => new Date().toString(),
+      clear: () => { term.innerHTML = ''; return ''; },
+    };
+
+    function print(text, cls) {
+      const pre = document.createElement('pre');
+      if (cls) pre.className = cls;
+      pre.textContent = text;
+      term.appendChild(pre);
+      window.scrollTo(0, document.body.scrollHeight);
+      return pre;
+    }
+
+    async function type(pre, text, speed = 35) {
+      for (const ch of text) { pre.textContent += ch; await sleep(speed); }
+    }
+
+    async function run(cmd, typed) {
+      const pre = print(PROMPT + ' ');
+      typed ? await type(pre, cmd, 70) : (pre.textContent += cmd);
+      const name = cmd.trim().toLowerCase();
+      if (!name) return;
+      const out = COMMANDS[name] ? COMMANDS[name]() : `${name}: command not found. Type 'help'.`;
+      if (out.art) print(out.art, 'art');
+      else if (out) typed ? await type(print(''), out, 15) : print(out);
+    }
+
+    function promptLine() {
+      const line = document.createElement('div');
+      line.className = 'line';
+      line.innerHTML = `<label for="cmd">${PROMPT}</label><input id="cmd" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="command">`;
+      term.appendChild(line);
+      const input = line.querySelector('input');
+      input.focus({ preventScroll: true });
+      input.addEventListener('keydown', async e => {
+        if (e.key !== 'Enter') return;
+        line.remove();
+        await run(input.value, false);
+        promptLine();
+      });
+    }
+
+    term.addEventListener('click', () => {
+      if (!getSelection().toString()) document.getElementById('cmd')?.focus();
+    });
+
+    (async () => {
+      const fast = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!fast) {
+        for (const l of ['BIOS v2.6 ... OK', 'memory check ... 640K OK', 'mounting /home ... OK', 'loading shell ...']) {
+          print(l, 'dim'); await sleep(250);
+        }
+        await sleep(300); term.innerHTML = '';
+      }
+      await run('cat logo.txt', !fast);
+      await run('whoami', !fast);
+      await run('stack', !fast);
+      print("\nType 'help' for available commands.\n", 'dim');
+      promptLine();
+    })();
+  </script>
 </body>
 
 </html>
