@@ -29,15 +29,16 @@
     @keyframes flicker { 0%, 100% { opacity: 1 } 50% { opacity: .92 } }
     #term { padding: clamp(1.2rem, 5vw, 4rem) clamp(1rem, 8vw, 8rem); min-height: 100%; cursor: text; }
     pre { margin: 0; white-space: pre-wrap; word-break: break-word; font: inherit; }
-    .art { white-space: pre; overflow-x: auto; line-height: 1.1; }
+    /* ponytail: 29em ≈ widest logo line (47 cols × ~0.6em); fits the art to the viewport */
+    .art { white-space: pre; overflow-x: auto; line-height: 1.1; font-size: min(1em, calc((100vw - 2.4rem) / 29)); }
     .dim { color: var(--dim); }
     .line { display: flex; }
     #cmd {
-      flex: 1; background: none; border: 0; outline: 0; padding: 0; margin-left: .6ch;
+      flex: 1; min-width: 0; background: none; border: 0; outline: 0; padding: 0; margin-left: .6ch;
       color: inherit; font: inherit; text-shadow: inherit; caret-color: var(--fg);
     }
     a { color: inherit; }
-    @media (max-width: 600px) { body { font-size: 11px; } }
+    @media (max-width: 600px) { body { font-size: 14px; } #term { padding: 1.2rem; } }
     @media (prefers-reduced-motion: reduce) { body::after { animation: none; } }
   </style>
 </head>
