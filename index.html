@@ -31,6 +31,7 @@
     pre { margin: 0; white-space: pre-wrap; word-break: break-word; font: inherit; }
     /* ponytail: 29em ≈ widest logo line (47 cols × ~0.6em); fits the art to the viewport */
     .art { white-space: pre; overflow-x: auto; line-height: 1.1; font-size: min(1em, calc((100vw - 2.4rem) / 29)); }
+    .code { white-space: pre; overflow-x: auto; }
     .dim { color: var(--dim); }
     .line { display: flex; }
     #cmd {
@@ -47,7 +48,7 @@
   <main id="term" aria-live="polite">
     <noscript>
       <pre>CabotDev SL
-Protocol Engineering &amp; Blockchain Developmen | Research
+Protocol Engineering &amp; Blockchain Development | Research
 Rust · Applied Cryptography · Zero-Knowledge · Blockchain · SSI</pre>
     </noscript>
   </main>
@@ -63,15 +64,48 @@ Rust · Applied Cryptography · Zero-Knowledge · Blockchain · SSI</pre>
 
 
 </pre>
+<pre id="main-rs" hidden>
+#[derive(Debug)]
+struct Engineer {
+    role: &'static str,
+    stack: [&'static str; 5],
+}
+
+fn main() {
+    let me = Engineer {
+        role: "Protocol Engineering & Blockchain Development | Research",
+        stack: ["Rust", "Applied Cryptography", "Zero-Knowledge", "Blockchain", "SSI"],
+    };
+    println!("{me:#?}");
+}
+</pre>
+
+<pre id="ferris" hidden>
+    _~^~^~_
+\) /  o o  \ (/
+  '_   -   _'
+  / '-----' \
+</pre>
 
   <script>
     const term = document.getElementById('term');
     const LOGO = document.getElementById('logo').textContent.replace(/^\n/, '');
+    const MAIN_RS = document.getElementById('main-rs').textContent.replace(/^\n/, '');
+    const FERRIS = document.getElementById('ferris').textContent.replace(/^\n/, '');
     const PROMPT = 'guest@cabot.dev:~$';
+    const BUILD = '   Compiling cabot-dev v0.1.0 (/home/guest)\n    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.42s';
+    const RUN_OUT = 'Engineer {\n    role: "Protocol Engineering & Blockchain Development | Research",\n    stack: [\n        "Rust",\n        "Applied Cryptography",\n        "Zero-Knowledge",\n        "Blockchain",\n        "SSI",\n    ],\n}';
     const sleep = ms => new Promise(r => setTimeout(r, ms));
 
     const COMMANDS = {
-      help: () => 'available commands:\n  whoami   what I do\n  stack    tech I work with\n  logo     print the logo\n  date     current date\n  clear    clear the screen',
+      help: () => 'available commands:\n  whoami           what I do\n  stack            tech I work with\n  ls               list files\n  cat src/main.rs  show the source\n  cargo run        build and run it\n  ferris           say hi to the crab\n  logo             print the logo\n  date             current date\n  clear            clear the screen',
+      ls: () => 'Cargo.toml  logo.txt  src/',
+      'ls src': () => 'main.rs',
+      'cat src/main.rs': () => ({ art: MAIN_RS, cls: 'code' }),
+      'cat cargo.toml': () => '[package]\nname = "cabot-dev"\nversion = "0.1.0"\nedition = "2021"',
+      'cargo build': () => BUILD,
+      'cargo run': () => BUILD + '\n     Running `target/debug/cabot-dev`\n' + RUN_OUT,
+      ferris: () => ({ art: FERRIS }),
       whoami: () => 'Protocol Engineering & Blockchain Development | Research',
       stack: () => 'Rust · Applied Cryptography · Zero-Knowledge · Blockchain · SSI',
       logo: () => ({ art: LOGO }),
@@ -99,7 +133,7 @@ Rust · Applied Cryptography · Zero-Knowledge · Blockchain · SSI</pre>
       const name = cmd.trim().toLowerCase();
       if (!name) return;
       const out = COMMANDS[name] ? COMMANDS[name]() : `${name}: command not found. Type 'help'.`;
-      if (out.art) print(out.art, 'art');
+      if (out.art) print(out.art, out.cls || 'art');
       else if (out) typed ? await type(print(''), out, 15) : print(out);
     }
 
@@ -125,7 +159,7 @@ Rust · Applied Cryptography · Zero-Knowledge · Blockchain · SSI</pre>
     (async () => {
       const fast = matchMedia('(prefers-reduced-motion: reduce)').matches;
       if (!fast) {
-        for (const l of ['BIOS v2.6 ... OK', 'memory check ... 640K OK', 'mounting /home ... OK', 'loading shell ...']) {
+        for (const l of ['BIOS v2.6 ... OK', 'memory check ... 640K OK', 'mounting /home ... OK', ...BUILD.split('\n'), '     Running `target/debug/cabot-dev`']) {
           print(l, 'dim'); await sleep(250);
         }
         await sleep(300); term.innerHTML = '';
